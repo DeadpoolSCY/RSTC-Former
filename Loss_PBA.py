@@ -30,7 +30,7 @@ class SoftDTWWaveformLoss(nn.Module):
         ndvi_timeseries = (nir_ts - red_ts) / ((nir_ts + red_ts).clamp(min=0) + self.epsilon)
 
         # ==========================================
-        # 2. 核心大招：可微分软边界提取
+        # 2. 可微分软边界提取
         # ==========================================
         # 将 B 和 T 维度合并以适应 2D Pooling 操作 (N, C, H, W)
         soft_mask_reshaped = y_prob_timeseries.view(B * T, 1, H, W)
@@ -41,7 +41,6 @@ class SoftDTWWaveformLoss(nn.Module):
         eroded_twice_reshaped = -F.max_pool2d(-eroded_once_reshaped, kernel_size=3, stride=1, padding=1)
 
         # 软边界权重图 = 原始概率图 - 腐蚀后的概率图
-        # (全程保留梯度回传！)
         boundary_mask_reshaped = soft_mask_reshaped - eroded_twice_reshaped
 
         # 恢复形状到 [B, T, H, W]
