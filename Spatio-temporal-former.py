@@ -1,7 +1,3 @@
-# Copyright (c) Facebook, Inc. and its affiliates. All Rights Reserved.
-# Copyright 2020 Ross Wightman
-# Modified Model definition
-
 import torch
 import torch.nn as nn
 
@@ -11,16 +7,12 @@ import torch.nn.functional as F
 
 
 
-# from utils import DropPath, trunc_normal_, to_2tuple # 我们将直接在这里定义这些函数
-
-
 from einops import rearrange, reduce, repeat
 from itertools import repeat
 import collections.abc
 
-
 # =================================================================================
-# 1. 添加缺失的 'utils' 辅助函数
+# 1. 添加 'utils' 辅助函数
 # =================================================================================
 
 def _ntuple(n):
@@ -82,7 +74,7 @@ def trunc_normal_(tensor, mean=0., std=1., a=-2., b=2.):
 
 
 # =================================================================================
-# 您的模型代码 (无需改动)
+# 模型代码
 # =================================================================================
 
 class Mlp(nn.Module):
@@ -396,29 +388,3 @@ class VisionTransformer(nn.Module):
         # x=x[:,1:,:]
         # print("Shape before head:", x.shape)
         return x,y
-
-
-# =================================================================================
-# 2. 修改 main 测试部分
-# =================================================================================
-if __name__ == '__main__':
-    # 实例化模型
-    # 使用默认参数：img_size=224, patch_size=16, in_chans=3, num_frames=8, embed_dim=768
-    model = VisionTransformer()
-    model.eval()  # 设置为评估模式，关闭Dropout等
-
-    # 创建一个符合模型输入的虚拟(dummy)视频张量
-    # 形状: (B, C, T, H, W)
-    # B = 批大小 (Batch Size)
-    # C = 通道数 (Channels, e.g., 3 for RGB)
-    # T = 帧数 (Time/Frames)
-    # H = 高度 (Height)
-    # W = 宽度 (Width)
-    dummy_video_input = torch.randn(2, 10, 3, 224, 224)  # 例如，2个视频，每个视频8帧
-    print(f"Input shape: {dummy_video_input.shape}")
-
-    # 将输入数据传递给模型，这将执行 forward 方法
-    output,outputy = model(dummy_video_input)
-
-    # 打印最终输出的形状，确认整个流程正常工作
-    print(f"Final output shape: {output.shape}")
