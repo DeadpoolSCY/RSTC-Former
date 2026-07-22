@@ -10,7 +10,7 @@ os.environ['KMP_DUPLICATE_LIB_OK'] = 'TRUE'
 
 class ImprovedDTWGuidedSegLoss(nn.Module):
     """
-    重构版：DTW 注意力引导的分割损失函数 (DTW Attention Loss)
+    DTW 注意力引导的分割损失函数 (DTW Attention Loss)
 
     核心逻辑：
     不再使用 DTW 生成伪标签（避免与真实 GT 冲突），而是将 DTW 相似度作为空间注意力权重。
@@ -50,7 +50,6 @@ class ImprovedDTWGuidedSegLoss(nn.Module):
     def forward(self, y_prob_timeseries, gt_mask, image_timeseries, nir_band_idx, red_band_idx):
         """
         前向传播
-        【注意】：新增了 gt_mask 参数，这是人工标注的真实标签！
         """
         # 0. 输入有效性检查
         if torch.isnan(y_prob_timeseries).any() or torch.isinf(y_prob_timeseries).any():
@@ -107,12 +106,12 @@ class ImprovedDTWGuidedSegLoss(nn.Module):
         if gt_mask.dim() == 4:  # 如果 gt_mask 是 (B, 1, H, W)
             gt_mask = gt_mask.squeeze(1)
 
-        # 2. 核心大招：计算基础的、绝对正确的 BCE Loss！
+        # 2. 计算基础的、绝对正确的 BCE Loss
         # 这个操作保证了网络的优化大方向 100% 听从真实标签 GT
         base_bce_loss = F.binary_cross_entropy(pred_prob_map, gt_mask.float(), reduction='none')
 
         #
-        # 3. 施加 DTW 注意力权重！
+        # 3. 施加 DTW 注意力权重
         # 公式: Weight = 1.0 + (相似度 * 放大系数)
         # 如果波形极其相似 (similarity_map=1)，这里的权重就会变成 1.0 + 1.0 = 2.0
         # 如果波形完全不像 (similarity_map=0)，这里的权重就是 1.0 + 0 = 1.0 (保持普通 BCE)
