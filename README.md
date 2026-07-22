@@ -1,2 +1,2 @@
 # RSTC-Former
-data and code
+Multi-temporal imagery is used because crop parcels with similar spectral responses at a single date may exhibit distinct phenological trajectories over the growing season, helping distinguish crops from non-crop vegetation. Parcel delineation also depends on spatial cues, including morphology, texture, and boundary structure. Therefore, RSTC-Former jointly models temporal phenology and spatial parcel context through a cascaded architecture that first captures temporal dependencies and then integrates spatial information for accurate parcel delineation
